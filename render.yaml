@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: consulta-fachadas
+    runtime: node
+    buildCommand: node --check server.js
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: ACCESS_PASSWORD
+        sync: false

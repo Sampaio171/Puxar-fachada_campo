@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Acesso | Consulta de fachadas</title>
+  <style>
+    :root {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #17233b;
+      background: #f5f7fb;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --blue: #255be8;
+      --muted: #65728a;
+    }
+
+    * { box-sizing: border-box; }
+    body { display: grid; min-width: 320px; min-height: 100vh; margin: 0; padding: 20px; place-items: center; }
+    main { width: min(100%, 420px); padding: 28px; border: 1px solid #e2e8f2; border-radius: 18px; background: #fff; box-shadow: 0 12px 32px #1c305810; }
+    .mark { display: grid; width: 42px; height: 42px; margin-bottom: 20px; place-items: center; border-radius: 13px; background: #e8efff; color: var(--blue); font-size: 22px; }
+    h1 { margin: 0 0 8px; font-size: 26px; letter-spacing: -.03em; }
+    p { margin: 0 0 22px; color: var(--muted); line-height: 1.5; }
+    label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 700; }
+    input { width: 100%; height: 50px; padding: 0 14px; border: 1px solid #d5deed; border-radius: 10px; outline: none; font: inherit; font-size: 16px; }
+    input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px #255be822; }
+    button { width: 100%; min-height: 50px; margin-top: 14px; border: 0; border-radius: 10px; background: var(--blue); color: #fff; cursor: pointer; font: inherit; font-weight: 700; }
+    button:hover { background: #1948c4; }
+    button:disabled { cursor: wait; opacity: .7; }
+    #message { min-height: 22px; margin: 12px 0 0; color: #a43131; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="mark" aria-hidden="true">⌂</div>
+    <h1>Acesso à consulta</h1>
+    <p>Digite a senha da equipe para consultar as fotos de fachadas.</p>
+    <form id="login-form">
+      <label for="password">Senha</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+      <button id="submit" type="submit">Entrar</button>
+      <p id="message" aria-live="polite"></p>
+    </form>
+  </main>
+  <script>
+    const form = document.getElementById("login-form");
+    const password = document.getElementById("password");
+    const button = document.getElementById("submit");
+    const message = document.getElementById("message");
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      button.disabled = true;
+      message.textContent = "";
+      try {
+        const response = await fetch("/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+          body: new URLSearchParams({ password: password.value })
+        });
+        if (response.ok) {
+          location.replace("/");
+          return;
+        }
+        message.textContent = response.status === 429
+          ? "Muitas tentativas. Aguarde 15 minutos e tente novamente."
+          : "Senha incorreta. Tente novamente.";
+        password.value = "";
+        password.focus();
+      } catch {
+        message.textContent = "Não foi possível conectar. Verifique a conexão e tente novamente.";
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

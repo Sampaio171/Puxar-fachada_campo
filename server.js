@@ -19,6 +19,7 @@ const sessions = new Map();
 const loginAttempts = new Map();
 const publicFiles = {
   "/login": ["login.html", "text/html; charset=utf-8"],
+  "/banner-corporativo.png": ["banner-corporativo.png", "image/png"],
   "/": ["index.html", "text/html; charset=utf-8"],
   "/fachadas.js": ["fachadas.js", "text/javascript; charset=utf-8"]
 };
@@ -187,6 +188,12 @@ const server = http.createServer((req, res) => {
     }
     const loginPage = fileContents.get("/login");
     send(res, 200, loginPage.content, loginPage.contentType);
+    return;
+  }
+
+  if (req.method === "GET" && pathname === "/banner-corporativo.png") {
+    const banner = fileContents.get(pathname);
+    send(res, 200, banner.content, banner.contentType);
     return;
   }
 
